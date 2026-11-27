@@ -1,88 +1,101 @@
 "use client";
-
-import { useFormState } from "react-dom";
-import { useEffect, useState } from "react";
-import { update } from "@/actions/timeline";
-import { fetchTimeline } from "@/lib/data/timelines";
-import { mediaUrl } from "@/lib/images";
-import { EditorShell, Tip, FormActions } from "@/components/layout/EditorShell";
-import { UploadField } from "@/components/forms/UploadField";
+import { update } from "../../../../../actions/timeline";
+import { useFormState, useFormStatus } from "react-dom";
+import { motion } from 'framer-motion'; // Import motion for animation effects
+import Link from "next/link"; // Import Link from Next.js
+import { useState } from "react"; // Import useState for managing file states
 
 export default function Page({ params }) {
   const [state, action] = useFormState(update, undefined);
-  const [timeline, setTimeline] = useState(null);
-  const [pending, setPending] = useState(false);
+  const [fileNames, setFileNames] = useState(["", "", ""]); // Initialize file names state
 
-  useEffect(() => {
-    let alive = true;
-    fetchTimeline(undefined, params.year).then((data) => {
-      if (alive) setTimeline(data);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [params.year]);
+  const handleFileChange = (index, event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const newFileNames = [...fileNames];
+      newFileNames[index] = file.name; // Update the file name in the state
+      setFileNames(newFileNames);
+    }
+  };
 
   return (
-    <EditorShell
-      backHref="/accounts"
-      backLabel="Kembali ke dashboard"
-      eyebrow={`Tahun ${params.year}`}
-      title="Edit tahun ini"
-      description="Ganti tahun atau perbarui fotonya. Biarkan kosong kalau tidak ingin mengubah foto."
-      aside={
-        <>
-          <Tip title="Foto lama tetap aman">
-            Foto hanya diganti kalau kamu memilih file baru.
-          </Tip>
-          <Tip title="Mengubah tahun">
-            Kalau tahun diubah, semua momen di dalamnya ikut pindah ke tahun baru.
-          </Tip>
-        </>
-      }
-    >
-      <form action={action} onSubmit={() => setPending(true)} className="space-y-7">
-        <div>
-          <label htmlFor="year" className="mb-2 block text-[13px] font-medium text-white/72">
-            Tahun
+    <div className="min-h-screen flex justify-center items-center px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#1A0733] to-[#2b1551]">
+      <form action={action} className="w-full max-w-lg bg-[#1A0733] p-6 rounded-lg shadow-lg">
+        <div className="grid mb-6">
+          <label htmlFor="year" className="mb-2 text-[#f5f5f5] font-semibold">
+            Year
           </label>
           <input
+            className="bg-[#1A0733] p-2 text-white border-2 border-[#8c45ff] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6E27D1] w-full"
             id="year"
-            name="year"
             type="number"
-            defaultValue={params.year}
-            className="field text-center font-display !text-2xl !font-semibold tracking-tight"
+            name="year"
+            value={params.year} // Use the year from params
           />
-          {state?.errors?.year && (
-            <p className="error-text">{Array.isArray(state.errors.year) ? state.errors.year[0] : state.errors.year}</p>
-          )}
+          {state?.errors?.year && <p className="text-red-500">{state.errors.year}</p>}
         </div>
 
-        <div className="h-px w-full bg-white/[0.08]" />
+        {[1, 2, 3].map((index) => (
+          <div key={index} className="grid mb-6">
+            <label htmlFor={`image_${index}`} className="mb-2 text-[#f5f5f5] font-bold">
+              Image {index}
+            </label>
+            <div className="relative">
+              <input
+                className="absolute inset-0 opacity-0 cursor-pointer"
+                id={`image_${index}`}
+                name={`image_${index}`}
+                type="file"
+                accept="image/*"
+                onChange={(event) => handleFileChange(index - 1, event)} // Update file name on change
+              />
+              <motion.button
+                whileHover={{ scale: 1.2 }}
+                whileTap={{ scale: 0.95 }}
+                className="bg-gradient-to-b from-[#2b1551] to-[#6b3db1] text-white rounded-lg p-2 w-full border-2 border-[#8c45ff] focus:outline-none focus:ring-2 focus:ring-[#6E27D1] cursor-pointer"
+              >
+                {fileNames[index - 1] || `Choose File ${index}`} {/* Show file name or default text */}
+              </motion.button>
+            </div>
+            {state?.errors?.[`image_${index}`] && <p className="text-red-500">{state.errors[`image_${index}`]}</p>}
+          </div>
+        ))}
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <UploadField
-            name="image_1"
-            label="Foto utama"
-            existing={mediaUrl(timeline?.image_1)}
-            error={state?.errors?.image_1}
-          />
-          <UploadField
-            name="image_2"
-            label="Foto kedua"
-            existing={mediaUrl(timeline?.image_2)}
-            error={state?.errors?.image_2}
-          />
-          <UploadField
-            name="image_3"
-            label="Foto ketiga"
-            existing={mediaUrl(timeline?.image_3)}
-            error={state?.errors?.image_3}
-          />
+        <div className="mt-12 flex justify-center">
+          <SubmitButton />
         </div>
 
-        <FormActions pending={pending} submitLabel="Simpan perubahan" pendingLabel="Mengunggah…" cancelHref="/accounts" />
+        {/* Back to Account button */}
+        <motion.div
+          whileHover={{ scale: 1.2 }}
+          whileTap={{ scale: 0.95 }}
+          className="w-40 h-12 mt-8 relative cursor-pointer rounded-full bg-gradient-to-b from-[#2b1551] to-[#6b3db1] shadow-[0px_0px_12px_#8c45ff] overflow-hidden z-10 mx-auto"
+        >
+          <Link href={"/accounts"}>
+            <div className="text-white text-center justify-center mt-3 font-semibold">
+              Back to TimeLine
+            </div>
+          </Link>
+        </motion.div>
       </form>
-    </EditorShell>
+    </div>
+  );
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <motion.button
+      whileHover={{ scale: 1.2 }}
+      whileTap={{ scale: 0.95 }}
+      className="w-28 h-10 relative cursor-pointer rounded-full bg-gradient-to-b from-[#2b1551] to-[#6b3db1] shadow-[0px_0px_12px_#8c45ff] overflow-hidden z-10 mx-auto"
+      disabled={pending}
+      type="submit"
+    >
+      <div className="relative text-center text-white font-semibold z-10">
+        {pending ? "Updating..." : "Update!"}
+      </div>
+    </motion.button>
   );
 }

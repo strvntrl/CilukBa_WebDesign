@@ -1,175 +1,154 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
-import { useFormState } from "react-dom";
+import Image from "next/image";
+import { logout } from "../../../actions/auth";
+import Navside from "../../components/navside";
+import { update } from "../../../actions/profile";
+import { getUser } from "../../../actions/profile";
+import { useFormState, useFormStatus } from "react-dom";
+import Setting from "../../components/setting";
 import { useEffect, useState } from "react";
-import { update, getUser } from "@/actions/profile";
-import { AppShell } from "@/components/layout/AppShell";
-import { FormActions } from "@/components/layout/EditorShell";
-import { Field } from "@/components/ui/Field";
-import { mediaUrl } from "@/lib/images";
-import { initialsOf } from "@/lib/format";
 import { motion } from "framer-motion";
-import { DEMO_MODE, demoUser } from "@/lib/demo";
 
 export default function Page() {
   const [state, action] = useFormState(update, undefined);
-  const [profile, setProfile] = useState(DEMO_MODE ? demoUser : {});
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [pending, setPending] = useState(false);
+  const [profile, setProfile] = useState({});
+  const [selectedImage, setSelectedImage] = useState(null); // State untuk gambar yang diunggah
 
   useEffect(() => {
-    if (DEMO_MODE) return;
-    getUser()
-      .then((user) => setProfile(user ?? {}))
-      .catch(() => setProfile({}));
+    getProfile();
   }, []);
 
-  const avatar = selectedImage ?? mediaUrl(profile?.picture) ?? "/image/profile-picture.png";
+  const getProfile = async () => {
+    const user = await getUser();
+    setProfile(user);
+    // console.log(profile);
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    setSelectedImage(URL.createObjectURL(file)); // Menampilkan gambar yang dipilih
+  };
 
   return (
-    <AppShell user={profile}>
-      <div className="container-page pb-16 pt-8 sm:pt-12">
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
-          {/* form card */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="card overflow-hidden"
-          >
-            <div className="relative h-24 overflow-hidden border-b border-white/[0.07] bg-[linear-gradient(120deg,rgba(139,92,246,0.45),rgba(251,113,133,0.25),rgba(94,234,212,0.2))]">
-              <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.4)_1px,transparent_1px)] [background-size:18px_18px]" />
-            </div>
+    <div className="w-full flex bg-gradient-to-br from-[#1A0733] to-[#5E27D1] h-screen overflow-hidden">
+      <div className="my-14 container flex justify-between gap-10 flex-row mx-auto">
+        {/* Sidebar */}
+        <aside className="max-w-max">
+          <Navside className="text-white"></Navside>
+        </aside>
 
-            <div className="px-6 pb-8 sm:px-8">
-              <div className="-mt-12 flex items-end gap-4">
-                <div className="relative shrink-0">
-                  <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-brand-400/70 to-glow-rose/50 blur" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={avatar}
-                    alt=""
-                    className="relative h-24 w-24 rounded-full border-4 border-[#0d0919] object-cover"
-                  />
-                  <label
-                    htmlFor="picture"
-                    className="absolute -bottom-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-brand-600 text-white shadow-lg transition-transform hover:scale-110"
-                    aria-label="Ganti foto profil"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                      <path d="M4 20h4l10-10-4-4L4 16v4Z" strokeLinejoin="round" />
-                    </svg>
-                  </label>
-                </div>
-                <div className="pb-2">
-                  <div className="font-display text-lg font-semibold leading-tight text-white">{profile?.name ?? "Nama kamu"}</div>
-                  <div className="text-[12.5px] text-brand-200/70">@{profile?.username ?? "username"}</div>
-                </div>
-              </div>
-
-              <form action={action} onSubmit={() => setPending(true)} className="mt-8">
+        {/* Main Content */}
+        <div className="container bg-[#10071d] bg-[url('/public/image/stars.png')] bg-cover rounded-xl flex flex-col items-center py-8 px-6 shadow-xl space-y-2">
+          <form action={action} className="w-full max-w-md space-y-6">
+            {/* Profile Image */}
+            <div className="relative w-[90px] h-[90px] mx-auto mb-6">
+              <img
+                src={profile?.picture ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/cilukba/${profile?.picture}` : selectedImage || "/image/profile-picture.png"} // Menampilkan gambar yang diunggah atau default
+                alt="Profile Picture"
+                className="rounded-full shadow-lg border-4 border-[#5E27D1] object-cover w-[90px] h-[90px]" // Ukuran tetap untuk gambar
+              />
+              {/* Button Upload */}
+              <label htmlFor="picture" className="absolute bottom-0 right-0 bg-[#5E27D1] text-white p-2 rounded-full cursor-pointer">
                 <input
                   type="file"
                   id="picture"
-                  name="picture"
+                  className="hidden"
                   accept="image/*"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) setSelectedImage(URL.createObjectURL(file));
-                  }}
+                  name="picture"
+                  onChange={handleImageChange} // Mengubah gambar saat diunggah
                 />
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field
-                    id="name"
-                    name="name"
-                    label="Nama tampilan"
-                    placeholder={profile?.name ?? "Rinjani Ayu"}
-                    error={state?.errors?.name}
-                  />
-                  <Field
-                    id="username"
-                    name="username"
-                    label="Username"
-                    placeholder={profile?.username ?? "rinjani"}
-                    error={state?.errors?.username}
-                  />
-                  <Field
-                    id="email"
-                    name="email"
-                    type="email"
-                    label="Email"
-                    placeholder={profile?.email ?? "nama@email.com"}
-                    error={state?.errors?.email}
-                  />
-                  <Field
-                    id="password"
-                    name="password"
-                    type="password"
-                    label="Password baru"
-                    placeholder="Biarkan kosong"
-                    autoComplete="new-password"
-                    error={state?.errors?.password}
-                  />
-                </div>
-
-                <div className="mt-4">
-                  <div className="mb-2 flex items-center justify-between">
-                    <label htmlFor="bio" className="text-[13px] font-medium text-white/72">
-                      Bio
-                    </label>
-                    <span className="text-[11px] text-white/30">maks 160 karakter</span>
-                  </div>
-                  <textarea
-                    id="bio"
-                    name="bio"
-                    rows={3}
-                    maxLength={160}
-                    defaultValue={profile?.bio ?? ""}
-                    placeholder="Satu kalimat tentang hal-hal yang kamu simpan."
-                    className="field resize-none leading-relaxed"
-                  />
-                  {state?.errors?.bio && <p className="error-text">{state.errors.bio}</p>}
-                </div>
-
-                <div className="mt-6 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-[12px] leading-relaxed text-white/40">
-                  Perubahan pada foto dan bio langsung terlihat di halaman publik kamu. Email dan password hanya dipakai
-                  untuk masuk.
-                </div>
-
-                <FormActions pending={pending} submitLabel="Simpan profil" pendingLabel="Menyimpan…" />
-              </form>
-            </div>
-          </motion.div>
-
-          {/* side preview */}
-          <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">Pratinjau publik</div>
-              <div className="mt-4 flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={avatar} alt="" className="h-12 w-12 rounded-full border border-white/15 object-cover" />
-                <div className="min-w-0">
-                  <div className="truncate font-display text-[15px] font-semibold text-white">
-                    {profile?.name || initialsOf(profile?.username ?? "Kamu")}
-                  </div>
-                  <div className="truncate text-[12px] text-brand-200/70">@{profile?.username || "username"}</div>
-                </div>
-              </div>
-              <p className="mt-3 text-[12.5px] leading-relaxed text-white/45">
-                {profile?.bio || "Bio kamu akan muncul di sini."}
-              </p>
+                Edit
+              </label>
             </div>
 
-            <div className="rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 text-[12.5px] leading-relaxed text-white/45">
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">Catatan</div>
-              Username dipakai di tautan halamanmu: <span className="text-brand-200">/timelines/{profile?.username || "username"}</span>.
-              Pilih yang mudah diingat.
+            {/* Form */}
+            <div className="grid">
+              <label htmlFor="username" className="mb-2 text-white font-semibold">
+                Username
+              </label>
+              <input
+                className="bg-[#252A34] p-3 text-white rounded-lg border border-[#5E27D1] focus:ring-2 focus:ring-[#8C57F1] transition-all"
+                id="username"
+                type="text"
+                name="username"
+                placeholder={`${profile.username}` ?? "Enter username"}
+              />
             </div>
-          </aside>
+            {state?.errors?.username && <p className="text-red-500">{state.errors.username}</p>}
+
+            <div className="grid">
+              <label htmlFor="name" className="mb-2 text-white font-semibold">
+                Name
+              </label>
+              <input className="bg-[#252A34] p-3 text-white rounded-lg border border-[#5E27D1] focus:ring-2 focus:ring-[#8C57F1] transition-all" id="name" type="text" name="name" placeholder={`${profile.name}` ?? "Enter your name"} />
+            </div>
+            {state?.errors?.name && <p className="text-red-500">{state.errors.name}</p>}
+
+            <div className="grid">
+              <label htmlFor="bio" className="mb-2 text-white font-semibold">
+                Bio
+              </label>
+              <textarea
+                className="bg-[#252A34] p-3 text-white rounded-lg border border-[#5E27D1] focus:ring-2 focus:ring-[#8C57F1] transition-all"
+                id="bio"
+                type="text"
+                name="bio"
+                placeholder={profile.bio ? `${profile.bio}` : "Enter your bio"}
+              />
+            </div>
+            {state?.errors?.bio && <p className="text-red-500">{state.errors.bio}</p>}
+
+            <div className="grid">
+              <label htmlFor="email" className="mb-2 text-white font-semibold">
+                Email
+              </label>
+              <input className="bg-[#252A34] p-3 text-white rounded-lg border border-[#5E27D1] focus:ring-2 focus:ring-[#8C57F1] transition-all" id="email" type="email" name="email" placeholder={`${profile.email}` ?? "Enter email"} />
+            </div>
+            {state?.errors?.email && <p className="text-red-500">{state.errors.email}</p>}
+
+            <div className="grid">
+              <label htmlFor="password" className="mb-2 text-white font-semibold">
+                Password
+              </label>
+              <input className="bg-[#252A34] p-3 text-white rounded-lg border border-[#5E27D1] focus:ring-2 focus:ring-[#8C57F1] transition-all" id="password" type="password" name="password" placeholder={"Enter new password"} />
+            </div>
+            {state?.errors?.password && <p className="text-red-500">{state.errors.password}</p>}
+
+            {/* Submit Button */}
+            <div className="mt-8 flex justify-center">
+              <SubmitButton />
+            </div>
+          </form>
         </div>
       </div>
-    </AppShell>
+    </div>
+  );
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <button disabled={pending} type="submit">
+      <motion.div
+        style={{
+          translateY: "-50%",
+          translateX: "-50%",
+        }}
+        whileHover={{ scale: 1.2 }}
+        whileTap={{ scale: 1 }}
+        className="w-32 h-10 mt-8 relative cursor-pointer left-16 py-2 px-3 rounded-full bg-gradient-to-b from-[#2b1551] to-[#6b3db1] shadow-[0px_0px_12px_#8c45ff] overflow-hidden z-10 mx-auto"
+      >
+        <div className="absolute inset-0">
+          <div className="border border-white/20 absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]"></div>
+          <div className="border absolute inset-0 border-white/40 [mask-image:linear-gradient(to_top,black,transparent)]"></div>
+          <div className="absolute inset-0 shadow-[0_0_10px_rgb(140,69,255,.7)_inset] rounded-lg"></div>
+        </div>
+        <div className="text-center text-white font-semibold z-10 w-full h-7">Save</div>
+      </motion.div>
+    </button>
   );
 }

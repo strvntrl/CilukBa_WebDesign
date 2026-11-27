@@ -1,114 +1,86 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import Link from "next/link";
-import { useFormState } from "react-dom";
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useFormState, useFormStatus } from "react-dom";
 import { signin } from "../../actions/auth";
-import { AuthShell } from "@/components/auth/AuthShell";
-import { Field, SubmitButton } from "@/components/ui/Field";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { useState } from "react";
+import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 
 export default function SigninForm() {
   const [state, action] = useFormState(signin, undefined);
   const [showPassword, setShowPassword] = useState(false);
 
-  return (
-    <AuthShell
-      eyebrow="Selamat datang kembali"
-      title="Masuk ke CilukBa"
-      subtitle="Lanjutkan dari tahun terakhir yang kamu tinggalkan."
-      footer={
-        <span className="text-white/45">
-          Belum punya akun?{" "}
-          <Link href="/signup" className="font-semibold text-brand-200 underline-offset-4 hover:text-white hover:underline">
-            Buat sekarang — gratis
-          </Link>
-        </span>
-      }
-    >
-      <form action={action} className="space-y-4">
-        <Field
-          id="email"
-          name="email"
-          type="email"
-          label="Email"
-          placeholder="nama@email.com"
-          autoComplete="email"
-          error={state?.errors?.email}
-          icon={
-            <svg viewBox="0 0 24 24" fill="none" className="h-[18px] w-[18px]">
-              <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" strokeWidth="1.6" />
-              <path d="m4 7 8 6 8-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-          }
-        />
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
 
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <label htmlFor="password" className="text-[13px] font-medium text-white/72">
-              Password
-            </label>
-            <span className="text-[11.5px] text-white/30">min. 8 karakter</span>
+  return (
+    <div className="relative flex items-center justify-center min-h-screen">
+      <div className="relative container mt-14 pb-32 px-6 text-white/80 md:px-12 xl:px-40">
+        <div className="m-auto md:w-8/12 lg:w-6/12 xl:w-6/12">
+          <div className="flex justify-center mb-10">
+            <img src="/image/logo-white.png" alt="Logo" className="h-14" />
           </div>
-          <div className="relative">
-            <input
-              id="password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="••••••••"
-              autoComplete="current-password"
-              aria-invalid={Boolean(state?.errors?.password)}
-              className={`field ${state?.errors?.password ? "field-error" : ""}`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-white/45 transition-colors hover:bg-white/10 hover:text-white"
-            >
-              {showPassword ? <EyeOff /> : <Eye />}
-            </button>
+          <div className="rounded-xl shadow-lg bg-black/5 [box-shadow:1px_1px_50px_var(--tw-shadow-color)] shadow-[#6E27D1]/60">
+            <div className="sm:py-12 sm:px-20 py-6 px-6 md:px-12 flex flex-col items-center">
+              <div className="text-center text-3xl font-semibold mb-8">Welcome Back!</div>
+              <div className="w-full bg-white/30 h-[2px] mx-auto mb-10"></div>
+
+              <form action={action} method="post" className="w-full px-5 sm:px-10">
+                <div className="grid mb-8">
+                  <input className="bg-purple-500/20 focus:bg-purple-500/30 px-6 py-4 md:px-10 md:py-5 text-white/70 outline-none placeholder:text-white/35 rounded-2xl w-full" id="email" name="email" type="email" placeholder="Email" />
+                </div>
+                {state?.errors?.email && <p className="text-red-500 text-sm md:text-base">{state.errors.email}</p>}
+
+                <div className="grid mb-12 relative">
+                  <input 
+                    className="bg-purple-500/20 focus:bg-purple-500/30 px-6 py-4 md:px-10 md:py-5 text-white/70 outline-none placeholder:text-white/35 rounded-2xl w-full" 
+                    id="password" 
+                    name="password" 
+                    type={showPassword ? "text" : "password"} 
+                    placeholder="Password" 
+                  />
+                  <div 
+                    className="absolute inset-y-0 right-5 flex items-center cursor-pointer text-white/70" 
+                    onClick={togglePasswordVisibility}>
+                    {showPassword ? <AiOutlineEyeInvisible size={24} /> : <AiOutlineEye size={24} />}
+                  </div>
+                </div>
+                {state?.errors?.password && <p className="text-red-500 text-sm md:text-base">{state.errors.password}</p>}
+
+                <div className="flex justify-center">
+                  <SubmitButton />
+                </div>
+              </form>
+
+              <div className="mt-5 ">
+                <div className="inline"></div>
+                <Link className="text-white inline hover:text-purple-400 text-sm md:text-base" href="/signup">
+                  Don&apos;t have an account?
+                </Link>
+              </div>
+            </div>
           </div>
-          <AnimatePresence>
-            {state?.errors?.password && (
-              <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="error-text">
-                {Array.isArray(state.errors.password) ? state.errors.password[0] : state.errors.password}
-              </motion.p>
-            )}
-          </AnimatePresence>
         </div>
-
-        {state?.message && (
-          <div className="rounded-xl border border-glow-rose/30 bg-glow-rose/10 px-3.5 py-3 text-[13px] text-rose-200">
-            {state.message}
-          </div>
-        )}
-
-        <SubmitButton label="Masuk" pendingLabel="Memeriksa…" />
-      </form>
-    </AuthShell>
+      </div>
+    </div>
   );
 }
 
-function Eye() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className="h-[18px] w-[18px]">
-      <path d="M2.5 12C3.7 9 7.1 6 12 6s8.3 3 9.5 6c-1.2 3-4.6 6-9.5 6s-8.3-3-9.5-6Z" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  );
-}
+function SubmitButton() {
+  const { pending } = useFormStatus();
 
-function EyeOff() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" className="h-[18px] w-[18px]">
-      <path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <path
-        d="M6.7 6.8C4.6 8.2 3 10.4 2.5 12c1.2 3 4.6 6 9.5 6 1.7 0 3.2-.4 4.5-1.1M17.8 15.6c1.2-1 2-2.2 2.7-3.6-1.2-3-4.6-6-9.5-6-.7 0-1.4.1-2 .2"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
+    <motion.button
+      whileHover={{ scale: 1.1 }}
+      whileTap={{ scale: 0.95 }}
+      className="w-32 h-10 mt-2 relative cursor-pointer rounded-full bg-gradient-to-b from-[#6E27D1] to-[#A87FF3] shadow-[0px_0px_12px_#8c45ff] overflow-hidden z-10 mx-auto md:w-40 md:h-12"
+      disabled={pending}
+      type="submit"
+    >
+      <div className="relative text-center text-white font-semibold z-10 text-sm md:text-base">{pending ? "Signing In..." : "Sign In"}</div>
+    </motion.button>
   );
 }

@@ -1,10 +1,10 @@
+"use client";
 import SigninForm from "../ui/signin-form";
 
-export const metadata = {
-  title: "Masuk",
-  description: "Masuk ke CilukBa dan lanjutkan perjalanan kenanganmu.",
-};
-
 export default function Page() {
-  return <SigninForm />;
+  return (
+    <div className="w-full h-screen bg-gradient-to-br from-[#1A0733] to-black">
+      <SigninForm></SigninForm>
+    </div>
+  );
 }

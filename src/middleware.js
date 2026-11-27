@@ -3,9 +3,6 @@ import { decrypt } from "./lib/session";
 import { cookies } from "next/headers";
 
 export async function middleware(req) {
-  // Design/demo mode: data contoh, tanpa perlu login.
-  if (process.env.NEXT_PUBLIC_DEMO_MODE === "1") return NextResponse.next();
-
   const sessionCookie = req.cookies.get("session");
 
   // Jika session tidak ada, redirect ke login

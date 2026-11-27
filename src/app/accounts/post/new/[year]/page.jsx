@@ -1,111 +1,107 @@
 "use client";
-
-import { useFormState } from "react-dom";
-import { useState } from "react";
-import { create } from "@/actions/post";
-import { EditorShell, Tip, FormActions } from "@/components/layout/EditorShell";
-import { UploadField } from "@/components/forms/UploadField";
+import { create } from "../../../../../actions/post";
+import { useFormState, useFormStatus } from "react-dom";
+import { motion } from 'framer-motion';
+import Link from "next/link"; // Import Link dari Next.js
 
 export default function Page({ params }) {
   const [state, action] = useFormState(create, undefined);
-  const [pending, setPending] = useState(false);
 
   return (
-    <EditorShell
-      backHref={`/accounts/timeline/${params.year}`}
-      backLabel={`Kembali ke tahun ${params.year}`}
-      eyebrow={`Momen baru · ${params.year}`}
-      title="Tulis satu momen"
-      description="Satu foto, satu tanggal, satu cerita. Itu sudah cukup untuk membuat tahun ini terasa hidup."
-      aside={
-        <>
-          <Tip title="Tulis seperti bercerita">
-            Bayangkan kamu menjelaskan foto ini ke sahabatmu lima tahun dari sekarang. Detail kecil paling berharga.
-          </Tip>
-          <Tip title="Tanggal harus sesuai tahun">
-            Tanggal momen wajib berada di tahun {params.year} supaya masuk ke bab yang benar.
-          </Tip>
-          <Tip title="Foto menentukan suasana">
-            Foto lanskap dan portrait dua-duanya bisa. Coba pilih yang punya satu titik fokus jelas.
-          </Tip>
-        </>
-      }
-    >
-      <form action={action} onSubmit={() => setPending(true)} className="space-y-6">
+    <div className="min-h-screen flex justify-center items-center bg-gradient-to-b from-[#1A0733] to-[#2b1551]">
+      <form action={action} className="bg-[#1A0733] p-8 rounded-xl shadow-xl max-w-3xl mx-auto">
         <input type="hidden" name="year" value={params.year} />
+        {state?.errors?.year && <p className="text-red-500">{state.errors.year}</p>}
 
-        <UploadField
-          name="image"
-          label="Foto momen"
-          required
-          existing={null}
-          error={state?.errors?.image}
-          aspect="aspect-[16/10]"
-        />
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="event_date" className="mb-2 block text-[13px] font-medium text-white/72">
-              Tanggal momen
-            </label>
-            <input
-              id="event_date"
-              name="event_date"
-              type="date"
-              min={`${params.year}-01-01`}
-              max={`${params.year}-12-31`}
-              className="field"
-              required
-            />
-            {state?.errors?.event_date && (
-              <p className="error-text">
-                {Array.isArray(state.errors.event_date) ? state.errors.event_date[0] : state.errors.event_date}
-              </p>
-            )}
-          </div>
-          <div>
-            <label className="mb-2 block text-[13px] font-medium text-white/72">Tahun</label>
-            <div className="field flex items-center justify-between !bg-white/[0.02] text-white/60">
-              <span>{params.year}</span>
-              <span className="text-[11px] uppercase tracking-[0.18em] text-white/25">terkunci</span>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <label htmlFor="description" className="text-[13px] font-medium text-white/72">
-              Cerita momen
-            </label>
-            <span className="text-[11px] text-white/30">1–3 paragraf sudah cukup</span>
-          </div>
-          <textarea
-            id="description"
-            name="description"
-            rows={6}
-            placeholder="Siapa yang ada di sana, apa yang terjadi, dan kenapa kamu ingin mengingatnya…"
-            className="field resize-y leading-relaxed"
+        {/* Image Upload */}
+        <div className="grid mb-6">
+          <label htmlFor="image" className="mb-2 text-[#f5f5f5] font-bold">
+            Image
+          </label>
+          <input
+            className="bg-[#1A0733] border border-[#8c45ff] text-white p-4 rounded-lg shadow-sm focus:ring-2 focus:ring-[#BB8FCE] focus:outline-none transition-all duration-300"
+            id="image"
+            name="image"
+            type="file"
+            placeholder="Upload your image"
           />
-          {state?.errors?.description && (
-            <p className="error-text">
-              {Array.isArray(state.errors.description) ? state.errors.description[0] : state.errors.description}
-            </p>
-          )}
+        </div>
+        {state?.errors?.image && <p className="text-red-500">{state.errors.image}</p>}
+
+        {/* Description */}
+        <div className="grid mb-6">
+          <label htmlFor="description" className="mb-2 text-[#f5f5f5] font-semibold">
+            Description
+          </label>
+          <input
+            className="bg-[#1A0733] border border-[#8c45ff] p-4 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-[#BB8FCE] focus:outline-none transition-all duration-300"
+            id="description"
+            type="text"
+            name="description"
+            placeholder="Describe your post"
+          />
+        </div>
+        {state?.errors?.description && <p className="text-red-500">{state.errors.description}</p>}
+
+        {/* Event Date */}
+        <div className="grid mb-6">
+          <label htmlFor="event_date" className="mb-2 text-[#f5f5f5] font-bold">
+            Event Date
+          </label>
+          <input
+            className="bg-[#1A0733] border border-[#8c45ff] text-white p-4 rounded-lg shadow-sm focus:ring-2 focus:ring-[#BB8FCE] focus:outline-none transition-all duration-300"
+            id="event_date"
+            name="event_date"
+            type="date"
+            placeholder="Select date"
+          />
+        </div>
+        {state?.errors?.event_date && <p className="text-red-500">{state.errors.event_date}</p>}
+
+        {/* Submit Button */}
+        <div className="mt-12 flex justify-center">
+          <SubmitButton />
         </div>
 
-        {state?.message && (
-          <div className="rounded-xl border border-glow-rose/30 bg-glow-rose/10 px-3.5 py-3 text-[13px] text-rose-200">
-            {state.message}
-          </div>
-        )}
-
-        <FormActions
-          pending={pending}
-          submitLabel="Simpan momen"
-          pendingLabel="Menyimpan…"
-          cancelHref={`/accounts/timeline/${params.year}`}
-        />
+        {/* Tombol Kembali ke Timeline */}
+        <div className="mt-6 flex justify-center">
+          <BackToTimelineButton />
+        </div>
       </form>
-    </EditorShell>
+    </div>
+  );
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <motion.button
+      whileHover={{ scale: 1.2 }}
+      whileTap={{ scale: 0.9 }}
+      className="w-32 h-10 mt-8 relative cursor-pointer rounded-full bg-gradient-to-b from-[#2b1551] to-[#6b3db1] shadow-[0px_0px_12px_#8c45ff] overflow-hidden z-10 mx-auto"
+      disabled={pending}
+      type="submit"
+    >
+      <div className="relative text-center text-white font-semibold z-10">
+        {pending ? "Creating..." : "Create!"}
+      </div>
+    </motion.button>
+  );
+}
+
+function BackToTimelineButton() {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.2 }}
+      whileTap={{ scale: 0.9 }}
+      className="w-36 h-10 mt-3 relative cursor-pointer rounded-full bg-gradient-to-b from-[#2b1551] to-[#6b3db1] shadow-[0px_0px_12px_#8c45ff] overflow-hidden z-10 mx-auto"
+    >
+      <Link href="/accounts"> {/* Ganti path sesuai rute timeline kamu */}
+        <div className="relative text-center text-white mt-2 ml-1 font-semibold z-10">
+          Back to Timeline
+        </div>
+      </Link>
+    </motion.div>
   );
 }
