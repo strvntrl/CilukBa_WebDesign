@@ -1,10 +1,10 @@
-"use client";
 import SignupForm from "../ui/signup-form";
 
+export const metadata = {
+  title: "Buat akun",
+  description: "Buat akun CilukBa gratis dan mulai menyusun timeline kenanganmu.",
+};
+
 export default function Page() {
-  return (
-    <div className="w-full h-screen bg-gradient-to-br from-[#1A0733] to-black">
-      <SignupForm></SignupForm>
-    </div>
-  );
+  return <SignupForm />;
 }
